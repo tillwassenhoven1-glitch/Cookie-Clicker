@@ -291,6 +291,8 @@ addU({id:'pledge',name:'Elder Pledge',icon:'🙏',repeat:true,kind:'spec',price:
 addU({id:'cov',name:'Elder Covenant',icon:'📜',kind:'spec',price:6.66e12,desc:'Beendet die Oma-Apokalypse <b>dauerhaft</b>. Dafür <b>−5 %</b> KpS.',unlock:()=>S.pledges>=1&&rawStage()>0&&!has('cov'),buy:()=>popAll()});
 addU({id:'revoke',name:'Covenant widerrufen',icon:'🔥',repeat:true,kind:'spec',price:6.66e9,desc:'Hebt den Elder Covenant wieder auf. Die Apokalypse kehrt zurück.',unlock:()=>has('cov'),buy:()=>{delete S.up.cov;}});
 
+addU({id:'clk',name:'Stärkerer Klick',icon:'💪',repeat:true,kind:'spec',price:()=>15*Math.pow(2.5,S.clk||0),get desc(){const l=S.clk||0;return`Jeder Klick bringt <b>+1</b> Keks mehr.<br><span class="small">Stufe ${l} → ${l+1} · Basis pro Klick: ${l+1} → ${l+2}</span>`;},unlock:()=>true,buy:()=>{S.clk=(S.clk||0)+1;}});
+
 /* ================= HIMMELSBAUM ================= */
 const H=[
  {id:'leg',n:'Himmlisches Erbe',i:'🌟',c:1,p:[],x:600,y:380,d:'Der Anfang von allem. Schaltet den Himmelsbaum frei.'},
@@ -357,7 +359,7 @@ function newState(){return{
  gcNext:0,pledgeEnd:0,pledges:0,resT:0,wr:[],buffs:[],
  lumps:0,lumpsTotal:0,lumpT:0,drag:0,aura:-1,
  garden:{seed:0,p:[]},stock:null,mana:0,casts:0,harvests:0,stockWin:0,
- sold:0,maxChain:0,particles:true,tab:0
+ sold:0,maxChain:0,particles:true,tab:0,clk:0
 }}
 let S=newState();
 let C={raw:0,gm:1,cpsB:0,cps:0,click:1,each:B.map(()=>0)};
@@ -410,7 +412,7 @@ function calc(){
  const[bm,cm]=buffMult();
  const cpsB=raw*bm;
  const cps=cpsB*(1-0.05*S.wr.length);
- let click=Math.pow(2,tiers(0))+fingerAdd();
+ let click=(1+(S.clk||0))*Math.pow(2,tiers(0))+fingerAdd();
  let cp=0;for(let k=0;k<MICE.length;k++)if(has('c'+k))cp+=0.01;
  click+=cp*cpsB;
  click*=cm*(S.aura===0?1.05:1)*(1+0.02*gardenCount(1));
@@ -610,7 +612,7 @@ function ascend(){
   S.chips+=gain;S.prestige=Math.max(S.prestige,lvl);S.all+=S.earned;S.asc++;
   const keep={};for(const id in S.up){const u=UP[id];if(!u)continue;
    if((u.kind==='cookie'&&hh('p1'))||(u.kind==='tool'||u.kind==='click')&&hh('p2')||((u.kind==='tier'||u.kind==='syn')&&hh('p3'))||(u.kind==='kitten'&&hh('p4')))keep[id]=1;}
-  S.up=keep;S.cookies=0;S.earned=0;S.b=B.map(()=>0);S.buffs=[];S.wr=[];S.pledgeEnd=0;S.pledges=0;S.resT=0;S.runStart=now();
+  S.up=keep;S.cookies=0;S.earned=0;S.b=B.map(()=>0);S.buffs=[];S.wr=[];S.pledgeEnd=0;S.pledges=0;S.resT=0;S.clk=0;S.runStart=now();
   if(S.stock)S.stock.o=GOODS.map(()=>0);
   golds.slice().forEach(removeGold);chain=null;
   S.ascending=true;calc();save();showHeaven(false);renderAll();
