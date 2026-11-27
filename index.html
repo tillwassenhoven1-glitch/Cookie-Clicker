@@ -956,7 +956,7 @@ function renderAll(){renderBakery();updateStore();renderUps(true);renderTabs();r
 function init(){
  load();
  $('ver').textContent=VERSION;
- $('bigCookie').innerHTML=BIG_SVG;
+ $('bigCookie').innerHTML='<img src="cookie.png" alt="Keks" draggable="false" style="width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none">';
  $('bigCookie').addEventListener('pointerdown',e=>{e.preventDefault();clickCookie(e);});
  initStore();
  calc();
